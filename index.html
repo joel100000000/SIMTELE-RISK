@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIMTELE-RISK | Métodos Numéricos</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand" data-go="inicio" style="cursor:pointer">
+    <span class="logo" aria-hidden="true"></span>
+    <span>SIMTELE-<i>RISK</i></span>
+  </div>
+  <div class="top-right">
+    <nav id="nav" aria-label="Módulos"></nav>
+    <button id="themeBtn" class="icon-btn" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">🌓</button>
+  </div>
+</header>
+
+<main>
+<!-- INICIO -->
+<section id="inicio" class="view on">
+  <div class="hero">
+    <span class="badge">Métodos Numéricos · Proyecto Integrador · UMSA</span>
+    <h1>Cuatro casos, un mismo rigor numérico</h1>
+    <p>Simulador educativo inspirado en un sistema de transporte por cable. Cada caso se estudia bajo tres regímenes operativos: <b>normal</b>, <b>estrés</b> y <b>mal condicionado</b>, midiendo precisión, convergencia y tiempo de cómputo.</p>
+  </div>
+  <div class="grid" id="cards"></div>
+  <div class="note">
+    <b>Nota metodológica:</b> Cada módulo permite contrastar métodos numéricos frente a soluciones analíticas de referencia, visualizar curvas de error y persistir experimentos en SQLite local (<code>sql.js</code>). Los datos son sintéticos.
+  </div>
+</section>
+
+<!-- MÓDULO 1: DETENCIÓN -->
+<section id="detencion" class="view">
+  <p><button data-go="inicio">← Volver al inicio</button></p>
+  <h1>Detención de emergencia de cabinas</h1>
+  <p>Pregunta: ¿cómo varían el tiempo y la distancia de detención ante cambios de velocidad, reacción y frenado?</p>
+  <div class="two">
+    <div class="panel">
+      <h3>Modelo físico y numérico</h3>
+      <div class="formula">v(t) = v₀ − a·t  ·  x(t) = x₀ + v₀·t − (a/2)·t²</div>
+      <div class="formula">t_det = v₀/a  ·  d_frenado = v₀²/(2a)  ·  d_total = v₀·tᵣ + d_frenado</div>
+      <p>Se comparan RK2 y RK4 sobre el sistema de EDO de posición/velocidad e integración de v(t) mediante Trapecio, Simpson 1/3 y Romberg.</p>
+    </div>
+    <div class="panel">
+      <h3>Escenarios predefinidos</h3>
+      <div class="sc">
+        <div><b class="ok">Normal</b>v₀=12 m/s, a=1,5 m/s², tᵣ=1 s, h=0,1 s.</div>
+        <div><b class="warn">Estrés</b>v₀=18 m/s, a=1,0 m/s², tᵣ=1,5 s, h=0,25 s.</div>
+        <div><b class="no">Mal condicionado</b>a cercana a 0 (a=0,05 m/s²) con alta sensibilidad en t_det.</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Simulación · Detención de emergencia</h3>
+    <div class="seg" id="segDet"></div>
+    <p id="scdDet" style="margin-top:10px"></p>
+    <div class="row">
+      <label>v₀ (m/s)<input id="detV0" type="number" step="0.5" value="12"></label>
+      <label>a (m/s²)<input id="detA" type="number" step="0.05" value="1.5"></label>
+      <label>t_reacción (s)<input id="detTr" type="number" step="0.1" value="1.0"></label>
+      <label>Paso h (s)<input id="detH" type="number" step="0.05" value="0.1"></label>
+      <label>Subint. int.<input id="detSub" type="number" step="2" value="20"></label>
+      <button class="pri" id="runDet">▶ Ejecutar Detención</button>
+      <button id="saveDet">💾 Guardar en historial</button>
+    </div>
+    <div id="outDet" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- MÓDULO 2: DETERIORO -->
+<section id="deterioro" class="view">
+  <p><button data-go="inicio">← Volver al inicio</button></p>
+  <h1>Deterioro mecánico y mantenimiento</h1>
+  <p>Pregunta: ¿cuándo alcanzaría un indicador hipotético de deterioro un umbral crítico de inspección?</p>
+  <div class="two">
+    <div class="panel">
+      <h3>Modelo matemático</h3>
+      <div class="formula">A·x = b  (Calibración SPD)  ·  D(t) = D₀ + αt + βt²</div>
+      <div class="formula">f(t) = D(t) − D_umbral = 0</div>
+      <p>Se evalúa el condicionamiento de sistemas lineales SPD y se calcula el instante de inspección mediante Bisección, Newton-Raphson y Secante.</p>
+    </div>
+    <div class="panel">
+      <h3>Métodos integrados</h3>
+      <p><b>Sistemas lineales:</b> Jacobi, Gauss-Seidel, LU con pivoteo parcial, Gradiente Conjugado y Cholesky.<br>
+      <b>Raíces no lineales:</b> Bisección, Newton-Raphson y Secante contrastados frente a la raíz cuadrática analítica.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>1. Laboratorio de sistemas lineales</h3>
+    <p>Se fija la solución exacta x* = (1, 2, …, n) y se construye b = A·x* para medir el error real de cada método y la amplificación ante perturbaciones.</p>
+    <div class="seg" id="seg"></div>
+    <p id="scd" style="margin-top:10px"></p>
+    <div class="row">
+      <label>Tolerancia (residuo rel.)<input id="tol" value="1e-8"></label>
+      <label>Iteraciones máx.<input id="mx" type="number" value="500"></label>
+      <button class="pri" id="run">▶ Ejecutar Sistemas</button>
+      <button id="save">💾 Guardar experimento</button>
+    </div>
+    <div id="msg" class="no" role="alert"></div>
+  </div>
+  <div id="out"></div>
+
+  <div class="panel">
+    <h3>2. Tiempo hasta umbral de inspección: D(t) − D_umbral = 0</h3>
+    <div class="seg" id="segRai"></div>
+    <p id="scdRai" style="margin-top:10px"></p>
+    <div class="row">
+      <label>D₀<input id="d0" type="number" step="0.01" value="0.10"></label>
+      <label>α (1/mes)<input id="alpha" type="number" step="0.001" value="0.015"></label>
+      <label>β (1/mes²)<input id="beta" type="number" step="0.0005" value="0.001"></label>
+      <label>D_umbral<input id="dumbral" type="number" step="0.01" value="0.30"></label>
+      <label>a (bis.)<input id="ra" type="number" step="0.5" value="0"></label>
+      <label>b (bis.)<input id="rb" type="number" step="0.5" value="30"></label>
+      <label>x₀ (Newt/Sec)<input id="rx0" type="number" step="0.5" value="5"></label>
+      <button class="pri" id="runRaices">▶ Calcular tiempo</button>
+      <button id="saveRai">💾 Guardar en historial</button>
+    </div>
+    <div id="outRaices" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- MÓDULO 3: OSCILACIONES POR VIENTO -->
+<section id="viento" class="view">
+  <p><button data-go="inicio">← Volver al inicio</button></p>
+  <h1>Oscilaciones por viento</h1>
+  <p>Pregunta: ¿cómo responde dinámicamente la cabina ante excitación externa y variaciones en el amortiguamiento?</p>
+  <div class="two">
+    <div class="panel">
+      <h3>Modelo dinámico</h3>
+      <div class="formula">x′ = v  ·  v′ = [F₀·cos(ω₀t) − c·v − k·x] / m</div>
+      <div class="formula">ω₀ = √(k/m)  ·  ζ = c / (2√(mk))</div>
+      <p>Se resuelven las EDO con RK2 y RK4 contrastados frente a la <b>solución analítica exacta</b>, y se integra la energía ∫x(t)²dt con Trapecio, Simpson 1/3 y Romberg.</p>
+    </div>
+    <div class="panel">
+      <h3>Escenarios predefinidos</h3>
+      <div class="sc">
+        <div><b class="ok">Normal</b>Vibración libre subamortiguada (0 < ζ < 1), h=0,05 s.</div>
+        <div><b class="warn">Estrés</b>Excitación resonante F₀=400 N y c=150, h=0,1 s.</div>
+        <div><b class="no">Mal condicionado</b>Amortiguamiento casi nulo (c=5) con crecimiento resonante.</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Simulación · Oscilaciones por viento</h3>
+    <div class="seg" id="segVie"></div>
+    <p id="scdVie" style="margin-top:10px"></p>
+    <div class="row">
+      <label>Masa m (kg)<input id="vieM" type="number" step="50" value="1000"></label>
+      <label>Amortig. c<input id="vieC" type="number" step="10" value="500"></label>
+      <label>Rigidez k (N/m)<input id="vieK" type="number" step="100" value="2000"></label>
+      <label>Fuerza F₀ (N)<input id="vieF" type="number" step="10" value="0"></label>
+      <label>Paso h (s)<input id="vieH" type="number" step="0.01" value="0.05"></label>
+      <label>Pasos N<input id="vieN" type="number" step="10" value="80"></label>
+      <label>Subint. int.<input id="vieSub" type="number" step="2" value="40"></label>
+      <button class="pri" id="runVie">▶ Ejecutar Oscilaciones</button>
+      <button id="saveVie">💾 Guardar en historial</button>
+    </div>
+    <div id="outVie" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- MÓDULO 4: RECONSTRUCCIÓN DE SEÑALES DE SENSORES -->
+<section id="sensores" class="view">
+  <p><button data-go="inicio">← Volver al inicio</button></p>
+  <h1>Reconstrucción de señales de sensores</h1>
+  <p>Pregunta: ¿cómo reconstruir registros faltantes y cuantificar la distorsión inducida por ruido y grado polinomial?</p>
+  <div class="two">
+    <div class="panel">
+      <h3>Modelo de interpolación</h3>
+      <div class="formula">y(t) = sin(t)   o   y(t) = e^(−t)</div>
+      <div class="formula">RMSE = √[(1/n) Σ (yᵢ − ŷᵢ)²]</div>
+      <p>Se ocultan puntos internos de prueba para evaluar Lagrange, Newton por diferencias divididas y Splines cúbicos naturales.</p>
+    </div>
+    <div class="panel">
+      <h3>Escenarios predefinidos</h3>
+      <div class="sc">
+        <div><b class="ok">Normal</b>Señal limpia, 8 nodos equiespaciados, η=0.</div>
+        <div><b class="warn">Estrés</b>Ruido sintético (η=0,05) y menor densidad de muestreo.</div>
+        <div><b class="no">Mal condicionado</b>16 nodos en intervalo amplio: fenómeno de Runge en polinomios globales.</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Laboratorio Interpolación · Sensores</h3>
+    <div class="seg" id="segSen"></div>
+    <p id="scdSen" style="margin-top:10px"></p>
+    <div class="row">
+      <label>Señal
+        <select id="intSen">
+          <option value="sin">y(t) = sin(t)</option>
+          <option value="exp">y(t) = e^(−t)</option>
+        </select>
+      </label>
+      <label>Nodos totales<input id="intN" type="number" min="5" max="20" value="8"></label>
+      <label>t_inicio<input id="intA" type="number" step="0.5" value="0"></label>
+      <label>t_fin<input id="intB" type="number" step="0.5" value="6"></label>
+      <label>Ruido η<input id="intNoise" type="number" step="0.01" value="0"></label>
+      <button class="pri" id="runInterp">▶ Reconstruir</button>
+      <button id="saveSen">💾 Guardar en historial</button>
+    </div>
+    <div id="outInterp" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- HISTORIAL -->
+<section id="historial" class="view">
+  <h1>Historial de experimentos</h1>
+  <p>Los experimentos se almacenan en una base de datos relacional SQLite (<code>sql.js</code>) persistida en este navegador. Puedes relanzar cualquiera para auditar reproducibilidad numérica o exportar el archivo <code>.db</code>.</p>
+  <div class="row" style="margin-bottom:14px">
+    <button class="pri" id="dlDb">⬇ Descargar base de datos (.db)</button>
+    <button id="clearDb" class="danger-btn">🗑 Vaciar historial</button>
+  </div>
+  <div class="panel" id="hist"></div>
+</section>
+
+<footer>SIMTELE-RISK · Proyecto Integrador de Métodos Numéricos (UMSA). Escenarios hipotéticos y educativos; sin conexión con equipos reales ni fallas verificadas de Mi Teleférico.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/algebra.js"></script>
+<script src="js/raices.js"></script>
+<script src="js/edo.js"></script>
+<script src="js/integracion.js"></script>
+<script src="js/interpolacion.js"></script>
+<script src="js/modulo-deterioro.js"></script>
+<script src="js/modulo-raices.js"></script>
+<script src="js/modulo-detencion.js"></script>
+<script src="js/modulo-oscilaciones.js"></script>
+<script src="js/modulo-sensores.js"></script>
+<script src="js/schema.js"></script>
+<script src="js/db.js"></script>
+<script src="js/historial.js"></script>
+</body>
+</html>
